@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ทะเบียนรายชื่อและเบอร์โทร อบต.เขากอบ</title>
+
+  <!-- PWA Meta Tags (Android / Windows / macOS / iOS) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="เบอร์โทร อบต." />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 45%, #eef2ff 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    header {
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    main {
+      padding-left: calc(1rem + env(safe-area-inset-left));
+      padding-right: calc(1rem + env(safe-area-inset-right));
+    }
+    footer {
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printHeader {
+        display: block !important;
+      }
+      #tableContainer.has-print-data {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #cardList {
+        display: none !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 12px !important;
+      }
+      th, td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 5px 8px !important;
+      }
+      thead {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- หัวข้อสำหรับสั่งพิมพ์เท่านั้น -->
+  <div id="printHeader" class="hidden mb-4 text-center">
+    <h1 class="text-lg font-bold text-slate-900">ทะเบียนรายชื่อ เบอร์โทรศัพท์ และสังกัด องค์การบริหารส่วนตำบลเขากอบ</h1>
+    <p class="text-xs text-slate-600 mt-0.5">โทร 075-500088 • อีเมล saraban_06920607@dla.go.th • https://www.kaokob.go.th</p>
+    <p id="printSubtitle" class="text-xs text-slate-500 mt-1"></p>
+  </div>
+
+  <!-- แถบด้านบน -->
+  <header class="bg-gradient-to-r from-sky-600 via-blue-700 to-indigo-700 text-white shadow-md no-print sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg shadow-inner">
+            <i class="fa-solid fa-address-book"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-bold leading-tight truncate">ทะเบียนรายชื่อ อบต.เขากอบ</h1>
+            <p class="text-xs text-sky-100 truncate">รายชื่อ เบอร์โทรศัพท์ และสังกัด</p>
+          </div>
+        </div>
+        <!-- ปุ่มติดตั้งบนมือถือ -->
+        <button id="installBtnMobile" type="button"
+          class="hidden sm:hidden shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow-sm transition">
+          <i class="fa-solid fa-download"></i>
+          <span>ติดตั้งแอป</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="installBtnDesktop" type="button"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-sm font-bold shadow-sm transition">
+          <i class="fa-solid fa-download"></i>
+          <span>ติดตั้งแอป</span>
+        </button>
+        <button id="refreshBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">
+          <i class="fa-solid fa-rotate"></i>
+          <span>รีเฟรช</span>
+        </button>
+        <button id="exportCsvBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium shadow-sm transition">
+          <i class="fa-solid fa-file-csv"></i>
+          <span>CSV</span>
+        </button>
+        <button id="printBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium transition">
+          <i class="fa-solid fa-print"></i>
+          <span>พิมพ์ A4</span>
+        </button>
+        <button id="openAddBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-sky-800 hover:bg-sky-50 text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-plus"></i>
+          <span>เพิ่มรายชื่อ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- แถบแจ้งเตือนสถานะออฟไลน์ / ยังไม่ได้ตั้งค่า API -->
+  <div id="statusBanner" class="hidden max-w-6xl w-full mx-auto px-4 pt-3 no-print">
+    <div id="statusBannerBox" class="rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 border"></div>
+  </div>
+
+  <main class="max-w-6xl w-full mx-auto py-4 flex-1">
+    <!-- แถบสรุปจำนวน (ไล่เฉดสีสดใส) -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-4 no-print">
+      <div class="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-2xl p-3 sm:p-4 shadow-md shadow-sky-200/70">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm text-sky-100 font-medium">รายชื่อทั้งหมด</p>
+          <span class="hidden sm:inline-flex w-8 h-8 rounded-lg bg-white/20 items-center justify-center text-sm">
+            <i class="fa-solid fa-users"></i>
+          </span>
+        </div>
+        <p id="totalCount" class="text-2xl sm:text-3xl font-bold mt-0.5">0</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-violet-500 to-purple-600 text-white rounded-2xl p-3 sm:p-4 shadow-md shadow-violet-200/70">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm text-violet-100 font-medium">จำนวนสังกัด</p>
+          <span class="hidden sm:inline-flex w-8 h-8 rounded-lg bg-white/20 items-center justify-center text-sm">
+            <i class="fa-solid fa-sitemap"></i>
+          </span>
+        </div>
+        <p id="affiliationCount" class="text-2xl sm:text-3xl font-bold mt-0.5">0</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-3 sm:p-4 shadow-md shadow-emerald-200/70">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm text-emerald-100 font-medium">รายการที่แสดง</p>
+          <span class="hidden sm:inline-flex w-8 h-8 rounded-lg bg-white/20 items-center justify-center text-sm">
+            <i class="fa-solid fa-list-check"></i>
+          </span>
+        </div>
+        <p id="filteredCount" class="text-2xl sm:text-3xl font-bold mt-0.5">0</p>
+      </div>
+    </section>
+
+    <!-- แถบค้นหาและตัวกรอง -->
+    <section class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-sky-100 p-3 sm:p-4 mb-4 no-print">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-6 relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400"></i>
+          <input id="searchInput" type="search" placeholder="ค้นหาชื่อ, เบอร์โทร หรือสังกัด..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm transition" />
+        </div>
+        <div class="md:col-span-4">
+          <select id="affiliationFilter"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm transition">
+            <option value="">ทุกสังกัด</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <button id="clearFilterBtn" type="button"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-sm font-medium transition">
+            ล้างตัวกรอง
+          </button>
+        </div>
+      </div>
+      <p id="syncMeta" class="text-xs text-slate-400 mt-2.5 flex items-center gap-1.5"></p>
+    </section>
+
+    <!-- สถานะกำลังโหลด -->
+    <div id="loadingState" class="bg-white/90 rounded-2xl shadow-sm border border-sky-100 p-10 text-center">
+      <i class="fa-solid fa-circle-notch fa-spin text-3xl text-sky-600 mb-3"></i>
+      <p class="text-slate-600 text-sm">กำลังโหลดข้อมูลจาก Google Sheets...</p>
+    </div>
+
+    <!-- สถานะไม่มีข้อมูล -->
+    <div id="emptyState" class="hidden bg-white/90 rounded-2xl shadow-sm border border-sky-100 p-10 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-2xl mb-3">
+        <i class="fa-solid fa-user-slash"></i>
+      </div>
+      <p class="text-slate-700 font-semibold">ไม่พบข้อมูลรายชื่อ</p>
+      <p class="text-slate-500 text-sm mt-1">ลองเปลี่ยนคำค้นหา หรือกดปุ่ม "เพิ่มรายชื่อ" เพื่อบันทึกข้อมูลใหม่</p>
+    </div>
+
+    <!-- การ์ดแสดงผลสีสันสดใสเหมือนกันทุกแพลตฟอร์ม (มือถือ 1 / แท็บเล็ต 2 / คอมพิวเตอร์ 3 คอลัมน์) -->
+    <div id="cardList" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 no-print"></div>
+
+    <!-- ตารางซ่อนจากหน้าจอ ใช้เฉพาะตอนสั่งพิมพ์ A4 เท่านั้น -->
+    <div id="tableContainer" class="hidden bg-white">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr>
+            <th class="py-2 px-3 w-14 text-center font-semibold">ลำดับ</th>
+            <th class="py-2 px-3 font-semibold">ชื่อ-นามสกุล</th>
+            <th class="py-2 px-3 font-semibold">เบอร์โทรศัพท์</th>
+            <th class="py-2 px-3 font-semibold">สังกัด</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="text-sm"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="bg-white/90 border-t border-sky-100 text-center text-xs text-slate-500 py-4 px-4 mt-4 no-print">
+    <p class="font-semibold text-slate-700">สำนักงานองค์การบริหารส่วนตำบลเขากอบ</p>
+    <p class="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <a href="tel:075500088" class="hover:text-sky-700 hover:underline">
+        <i class="fa-solid fa-phone mr-1"></i>075-500088
+      </a>
+      <a href="mailto:saraban_06920607@dla.go.th" class="hover:text-sky-700 hover:underline">
+        <i class="fa-solid fa-envelope mr-1"></i>saraban_06920607@dla.go.th
+      </a>
+      <a href="https://www.kaokob.go.th" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700 hover:underline">
+        <i class="fa-solid fa-globe mr-1"></i>www.kaokob.go.th
+      </a>
+    </p>
+  </footer>
+
+  <!-- หน้าต่าง Modal เพิ่ม/แก้ไขข้อมูล -->
+  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-600 to-indigo-700 text-white px-5 py-4 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-base font-bold">เพิ่มรายชื่อใหม่</h2>
+        <button id="closeModalBtn" type="button" class="text-white/80 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="contactForm" class="p-5 space-y-4">
+        <input type="hidden" id="contactId" />
+
+        <div>
+          <label for="inputName" class="block text-sm font-medium text-slate-700 mb-1">
+            ชื่อ-นามสกุล <span class="text-rose-500">*</span>
+          </label>
+          <input id="inputName" type="text" required placeholder="เช่น นายสมชาย ใจดี"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" />
+        </div>
+
+        <div>
+          <label for="inputPhone" class="block text-sm font-medium text-slate-700 mb-1">
+            เบอร์โทรศัพท์ <span class="text-rose-500">*</span>
+          </label>
+          <input id="inputPhone" type="tel" required placeholder="เช่น 081-2345678 หรือ 075-500088"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" />
+        </div>
+
+        <div>
+          <label for="inputAffiliation" class="block text-sm font-medium text-slate-700 mb-1">
+            สังกัด / หน่วยงาน <span class="text-rose-500">*</span>
+          </label>
+          <input id="inputAffiliation" type="text" required list="affiliationOptions"
+            placeholder="เลือกจากรายการ หรือพิมพ์สังกัดใหม่"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" />
+          <datalist id="affiliationOptions"></datalist>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelModalBtn" type="button"
+            class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-medium transition">
+            ยกเลิก
+          </button>
+          <button id="submitBtn" type="submit"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-sky-600 to-indigo-700 hover:from-sky-700 hover:to-indigo-800 text-white text-sm font-semibold shadow-sm transition disabled:opacity-60">
+            <i id="submitSpinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
+            <span id="submitText">บันทึกข้อมูล</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ====== ตั้งค่า Web App URL จาก Google Apps Script ======
+    const API_URL = 'https://script.google.com/macros/s/AKfycbycaAYe6Qfl6Xe7WVC40ZWitFFx5YG8jQsPUCvfD5nDWgqaDE6s5yZlw1RX33cWoBwb/exec';
+    // =======================================================
+
+    const CACHE_KEY = 'kaokob_contacts_cache_v1';
+    const CACHE_TIME_KEY = 'kaokob_contacts_cache_time_v1';
+
+    let allContacts = [];
+    let filteredContacts = [];
+    let deferredPrompt = null;
+
+    const starterAffiliations = [
+      'สำนักปลัด อบต',
+      'กองคลัง',
+      'กองช่าง',
+      'กองการศึกษาฯ',
+      'กองสาธารณสุขฯ',
+      'ผู้สมัครนายก อบต.',
+      'ผู้สมัคร ส.อบต.'
+    ];
+
+    const affiliationThemeMap = {
+      'สำนักปลัด อบต': {
+        icon: 'fa-building-columns',
+        card: 'bg-gradient-to-br from-sky-50 via-white to-blue-50/90 border-sky-200 hover:border-sky-400 hover:shadow-sky-200/70',
+        topBar: 'bg-gradient-to-r from-sky-400 via-blue-500 to-cyan-500',
+        avatar: 'bg-gradient-to-br from-sky-500 to-blue-600 shadow-sky-300/70',
+        badge: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-200',
+        num: 'bg-sky-100 text-sky-700',
+        divider: 'border-sky-100',
+        phoneBtn: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-500 hover:text-white hover:border-sky-500',
+        copyBtn: 'bg-sky-100/80 text-sky-700 hover:bg-sky-200'
+      },
+      'กองคลัง': {
+        icon: 'fa-coins',
+        card: 'bg-gradient-to-br from-emerald-50 via-white to-green-50/90 border-emerald-200 hover:border-emerald-400 hover:shadow-emerald-200/70',
+        topBar: 'bg-gradient-to-r from-emerald-400 via-green-500 to-lime-500',
+        avatar: 'bg-gradient-to-br from-emerald-500 to-green-600 shadow-emerald-300/70',
+        badge: 'bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-sm shadow-emerald-200',
+        num: 'bg-emerald-100 text-emerald-700',
+        divider: 'border-emerald-100',
+        phoneBtn: 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-500 hover:text-white hover:border-emerald-500',
+        copyBtn: 'bg-emerald-100/80 text-emerald-700 hover:bg-emerald-200'
+      },
+      'กองช่าง': {
+        icon: 'fa-helmet-safety',
+        card: 'bg-gradient-to-br from-amber-50 via-white to-orange-50/90 border-amber-200 hover:border-orange-400 hover:shadow-orange-200/70',
+        topBar: 'bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500',
+        avatar: 'bg-gradient-to-br from-amber-500 to-orange-600 shadow-orange-300/70',
+        badge: 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-sm shadow-orange-200',
+        num: 'bg-amber-100 text-amber-800',
+        divider: 'border-amber-100',
+        phoneBtn: 'bg-white text-orange-700 border-orange-200 hover:bg-orange-500 hover:text-white hover:border-orange-500',
+        copyBtn: 'bg-amber-100/80 text-amber-800 hover:bg-amber-200'
+      },
+      'กองการศึกษาฯ': {
+        icon: 'fa-graduation-cap',
+        card: 'bg-gradient-to-br from-violet-50 via-white to-purple-50/90 border-violet-200 hover:border-violet-400 hover:shadow-violet-200/70',
+        topBar: 'bg-gradient-to-r from-violet-400 via-purple-500 to-indigo-500',
+        avatar: 'bg-gradient-to-br from-violet-500 to-purple-600 shadow-violet-300/70',
+        badge: 'bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-sm shadow-violet-200',
+        num: 'bg-violet-100 text-violet-700',
+        divider: 'border-violet-100',
+        phoneBtn: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-500 hover:text-white hover:border-violet-500',
+        copyBtn: 'bg-violet-100/80 text-violet-700 hover:bg-violet-200'
+      },
+      'กองสาธารณสุขฯ': {
+        icon: 'fa-heart-pulse',
+        card: 'bg-gradient-to-br from-teal-50 via-white to-cyan-50/90 border-teal-200 hover:border-teal-400 hover:shadow-teal-200/70',
+        topBar: 'bg-gradient-to-r from-teal-400 via-cyan-500 to-sky-400',
+        avatar: 'bg-gradient-to-br from-teal-500 to-cyan-600 shadow-teal-300/70',
+        badge: 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-sm shadow-teal-200',
+        num: 'bg-teal-100 text-teal-700',
+        divider: 'border-teal-100',
+        phoneBtn: 'bg-white text-teal-700 border-teal-200 hover:bg-teal-500 hover:text-white hover:border-teal-500',
+        copyBtn: 'bg-teal-100/80 text-teal-700 hover:bg-teal-200'
+      },
+      'ผู้สมัครนายก อบต.': {
+        icon: 'fa-crown',
+        card: 'bg-gradient-to-br from-rose-50 via-white to-pink-50/90 border-rose-200 hover:border-rose-400 hover:shadow-rose-200/70',
+        topBar: 'bg-gradient-to-r from-rose-500 via-pink-500 to-orange-400',
+        avatar: 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-300/70',
+        badge: 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-sm shadow-rose-200',
+        num: 'bg-rose-100 text-rose-700',
+        divider: 'border-rose-100',
+        phoneBtn: 'bg-white text-rose-700 border-rose-200 hover:bg-rose-500 hover:text-white hover:border-rose-500',
+        copyBtn: 'bg-rose-100/80 text-rose-700 hover:bg-rose-200'
+      },
+      'ผู้สมัคร ส.อบต.': {
+        icon: 'fa-users',
+        card: 'bg-gradient-to-br from-fuchsia-50 via-white to-indigo-50/90 border-fuchsia-200 hover:border-fuchsia-400 hover:shadow-fuchsia-200/70',
+        topBar: 'bg-gradient-to-r from-fuchsia-500 via-pink-500 to-indigo-500',
+        avatar: 'bg-gradient-to-br from-fuchsia-500 to-indigo-600 shadow-fuchsia-300/70',
+        badge: 'bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white shadow-sm shadow-fuchsia-200',
+        num: 'bg-fuchsia-100 text-fuchsia-700',
+        divider: 'border-fuchsia-100',
+        phoneBtn: 'bg-white text-fuchsia-700 border-fuchsia-200 hover:bg-fuchsia-500 hover:text-white hover:border-fuchsia-500',
+        copyBtn: 'bg-fuchsia-100/80 text-fuchsia-700 hover:bg-fuchsia-200'
+      }
+    };
+
+    const fallbackThemes = [
+      {
+        icon: 'fa-address-card',
+        card: 'bg-gradient-to-br from-cyan-50 via-white to-blue-50/90 border-cyan-200 hover:border-cyan-400 hover:shadow-cyan-200/70',
+        topBar: 'bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-500',
+        avatar: 'bg-gradient-to-br from-cyan-500 to-blue-600 shadow-cyan-300/70',
+        badge: 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-sm shadow-cyan-200',
+        num: 'bg-cyan-100 text-cyan-800',
+        divider: 'border-cyan-100',
+        phoneBtn: 'bg-white text-cyan-700 border-cyan-200 hover:bg-cyan-500 hover:text-white hover:border-cyan-500',
+        copyBtn: 'bg-cyan-100/80 text-cyan-800 hover:bg-cyan-200'
+      },
+      {
+        icon: 'fa-user-tag',
+        card: 'bg-gradient-to-br from-lime-50 via-white to-emerald-50/90 border-lime-200 hover:border-lime-400 hover:shadow-lime-200/70',
+        topBar: 'bg-gradient-to-r from-lime-400 via-emerald-500 to-teal-500',
+        avatar: 'bg-gradient-to-br from-lime-500 to-emerald-600 shadow-lime-300/70',
+        badge: 'bg-gradient-to-r from-lime-600 to-emerald-600 text-white shadow-sm shadow-lime-200',
+        num: 'bg-lime-100 text-lime-800',
+        divider: 'border-lime-100',
+        phoneBtn: 'bg-white text-emerald-700 border-lime-200 hover:bg-emerald-500 hover:text-white hover:border-emerald-500',
+        copyBtn: 'bg-lime-100/80 text-lime-800 hover:bg-lime-200'
+      },
+      {
+        icon: 'fa-star',
+        card: 'bg-gradient-to-br from-pink-50 via-white to-purple-50/90 border-pink-200 hover:border-pink-400 hover:shadow-pink-200/70',
+        topBar: 'bg-gradient-to-r from-pink-400 via-rose-500 to-purple-500',
+        avatar: 'bg-gradient-to-br from-pink-500 to-purple-600 shadow-pink-300/70',
+        badge: 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-sm shadow-pink-200',
+        num: 'bg-pink-100 text-pink-700',
+        divider: 'border-pink-100',
+        phoneBtn: 'bg-white text-pink-700 border-pink-200 hover:bg-pink-500 hover:text-white hover:border-pink-500',
+        copyBtn: 'bg-pink-100/80 text-pink-700 hover:bg-pink-200'
+      }
+    ];
+
+    const els = {
+      totalCount: document.getElementById('totalCount'),
+      affiliationCount: document.getElementById('affiliationCount'),
+      filteredCount: document.getElementById('filteredCount'),
+      searchInput: document.getElementById('searchInput'),
+      affiliationFilter: document.getElementById('affiliationFilter'),
+      clearFilterBtn: document.getElementById('clearFilterBtn'),
+      loadingState: document.getElementById('loadingState'),
+      emptyState: document.getElementById('emptyState'),
+      tableContainer: document.getElementById('tableContainer'),
+      tableBody: document.getElementById('tableBody'),
+      cardList: document.getElementById('cardList'),
+      contactModal: document.getElementById('contactModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      contactForm: document.getElementById('contactForm'),
+      contactId: document.getElementById('contactId'),
+      inputName: document.getElementById('inputName'),
+      inputPhone: document.getElementById('inputPhone'),
+      inputAffiliation: document.getElementById('inputAffiliation'),
+      affiliationOptions: document.getElementById('affiliationOptions'),
+      submitBtn: document.getElementById('submitBtn'),
+      submitSpinner: document.getElementById('submitSpinner'),
+      submitText: document.getElementById('submitText'),
+      printSubtitle: document.getElementById('printSubtitle'),
+      statusBanner: document.getElementById('statusBanner'),
+      statusBannerBox: document.getElementById('statusBannerBox'),
+      syncMeta: document.getElementById('syncMeta'),
+      installBtnDesktop: document.getElementById('installBtnDesktop'),
+      installBtnMobile: document.getElementById('installBtnMobile')
+    };
+
+    function getCardTheme(affiliation) {
+      const key = String(affiliation || '').trim();
+      if (affiliationThemeMap[key]) return affiliationThemeMap[key];
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      }
+      return fallbackThemes[hash % fallbackThemes.length];
+    }
+
+    function isApiConfigured() {
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(API_URL.trim());
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function updateInstallButtons() {
+      if (isStandaloneMode()) {
+        els.installBtnDesktop.classList.remove('sm:inline-flex');
+        els.installBtnMobile.classList.add('hidden');
+        return;
+      }
+
+      const showInstall = Boolean(deferredPrompt) || isIOSDevice();
+      if (showInstall) {
+        els.installBtnDesktop.classList.add('sm:inline-flex');
+        els.installBtnMobile.classList.remove('hidden');
+      } else {
+        els.installBtnDesktop.classList.remove('sm:inline-flex');
+        els.installBtnMobile.classList.add('hidden');
+      }
+    }
+
+    async function handleInstallClick() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const result = await deferredPrompt.userChoice;
+        if (result && result.outcome === 'accepted') {
+          deferredPrompt = null;
+          updateInstallButtons();
+        }
+        return;
+      }
+
+      if (isIOSDevice()) {
+        Swal.fire({
+          title: 'ติดตั้งบน iPhone / iPad',
+          html: `
+            <div class="text-left text-sm space-y-2.5 text-slate-700">
+              <p><b>1.</b> กดปุ่ม <b>แชร์ (Share)</b> <i class="fa-solid fa-arrow-up-from-bracket text-sky-600 mx-1"></i> ด้านล่างหรือด้านบนของ Safari</p>
+              <p><b>2.</b> เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</b></p>
+              <p><b>3.</b> กดปุ่ม <b>เพิ่ม (Add)</b> มุมขวาบน เพื่อติดตั้งเป็นแอปทันที</p>
+            </div>
+          `,
+          confirmButtonText: 'เข้าใจแล้ว',
+          confirmButtonColor: '#0284c7'
+        });
+        return;
+      }
+
+      Swal.fire({
+        title: 'วิธีติดตั้งลงอุปกรณ์',
+        text: 'เปิดเมนูเบราว์เซอร์ (Chrome / Edge / Safari) แล้วเลือก "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอโฮม"',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#0284c7'
+      });
+    }
+
+    function showStatusBanner(type, message) {
+      els.statusBanner.classList.remove('hidden');
+      if (type === 'offline') {
+        els.statusBannerBox.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 border bg-amber-50 border-amber-200 text-amber-800';
+        els.statusBannerBox.innerHTML = `<i class="fa-solid fa-wifi"></i><span>${escapeHtml(message)}</span>`;
+      } else if (type === 'warning') {
+        els.statusBannerBox.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 border bg-rose-50 border-rose-200 text-rose-800';
+        els.statusBannerBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(message)}</span>`;
+      }
+    }
+
+    function hideStatusBanner() {
+      els.statusBanner.classList.add('hidden');
+    }
+
+    function saveLocalCache(data) {
+      try {
+        const nowText = new Date().toLocaleString('th-TH', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        localStorage.setItem(CACHE_TIME_KEY, nowText);
+        els.syncMeta.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-600"></i><span>ซิงก์ล่าสุด: ${escapeHtml(nowText)}</span>`;
+      } catch (e) {
+        // ข้ามหากพื้นที่เก็บข้อมูลเบราว์เซอร์เต็ม
+      }
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        return { data: parsed, time: localStorage.getItem(CACHE_TIME_KEY) || '-' };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeTel(phone) {
+      return String(phone || '').replace(/[^\d+]/g, '');
+    }
+
+    function getUniqueAffiliations() {
+      const set = new Set();
+      allContacts.forEach(c => {
+        if (c.affiliation) set.add(c.affiliation.trim());
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'th'));
+    }
+
+    function updateAffiliationDropdowns() {
+      const activeAffs = getUniqueAffiliations();
+      const prevValue = els.affiliationFilter.value;
+
+      els.affiliationFilter.innerHTML = '<option value="">ทุกสังกัด</option>' +
+        activeAffs.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+
+      if (activeAffs.includes(prevValue)) {
+        els.affiliationFilter.value = prevValue;
+      }
+
+      const suggestSet = new Set([...starterAffiliations, ...activeAffs]);
+      const suggestList = Array.from(suggestSet).sort((a, b) => a.localeCompare(b, 'th'));
+      els.affiliationOptions.innerHTML = suggestList
+        .map(a => `<option value="${escapeHtml(a)}"></option>`).join('');
+
+      els.affiliationCount.textContent = activeAffs.length.toLocaleString('th-TH');
+    }
+
+    async function apiGetContacts() {
+      const sep = API_URL.includes('?') ? '&' : '?';
+      const res = await fetch(`${API_URL}${sep}action=getContacts&_t=${Date.now()}`, {
+        method: 'GET',
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    function renderAllFromMemory() {
+      els.totalCount.textContent = allContacts.length.toLocaleString('th-TH');
+      updateAffiliationDropdowns();
+      applyFilters();
+    }
+
+    async function loadContacts(showSpinner = true) {
+      if (!isApiConfigured()) {
+        els.loadingState.classList.add('hidden');
+        els.cardList.classList.add('hidden');
+        els.tableContainer.classList.remove('has-print-data');
+        showStatusBanner('warning', 'กรุณาเปิดไฟล์ index.html แล้วใส่ลิงก์ Web App URL ที่ตัวแปร API_URL ก่อนใช้งาน');
+        els.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      const cached = loadLocalCache();
+      if (cached && allContacts.length === 0) {
+        allContacts = cached.data;
+        els.loadingState.classList.add('hidden');
+        els.syncMeta.innerHTML = `<i class="fa-regular fa-clock text-slate-400"></i><span>ข้อมูลในเครื่อง: ${escapeHtml(cached.time)}</span>`;
+        renderAllFromMemory();
+      } else if (showSpinner && allContacts.length === 0) {
+        els.loadingState.classList.remove('hidden');
+        els.emptyState.classList.add('hidden');
+        els.cardList.classList.add('hidden');
+        els.tableContainer.classList.remove('has-print-data');
+      }
+
+      if (!navigator.onLine) {
+        els.loadingState.classList.add('hidden');
+        showStatusBanner('offline', 'ขณะนี้ออฟไลน์ — สามารถค้นหา กดโทรออก และพิมพ์รายงานจากข้อมูลล่าสุดที่ซิงก์ไว้ได้');
+        if (!cached && allContacts.length === 0) els.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await apiGetContacts();
+        els.loadingState.classList.add('hidden');
+        hideStatusBanner();
+
+        if (!res || !res.success) {
+          Swal.fire('เกิดข้อผิดพลาด', (res && res.message) || 'โหลดข้อมูลไม่สำเร็จ', 'error');
+          return;
+        }
+        allContacts = res.data || [];
+        saveLocalCache(allContacts);
+        renderAllFromMemory();
+      } catch (err) {
+        els.loadingState.classList.add('hidden');
+        if (allContacts.length > 0) {
+          showStatusBanner('offline', 'ไม่สามารถเชื่อมต่อ Google Sheets ชั่วคราว — แสดงข้อมูลล่าสุดที่เก็บไว้ในเครื่อง');
+        } else {
+          showStatusBanner('warning', 'เชื่อมต่อ API ไม่สำเร็จ ตรวจสอบสิทธิ์การ Deploy เป็น "Anyone" และ URL ให้ถูกต้อง');
+          els.emptyState.classList.remove('hidden');
+        }
+      }
+    }
+
+    function applyFilters() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      const aff = els.affiliationFilter.value.trim();
+
+      filteredContacts = allContacts.filter(item => {
+        const matchAff = !aff || item.affiliation === aff;
+        const matchQuery = !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.phone.toLowerCase().includes(q) ||
+          item.phone.replace(/[\s\-()]/g, '').includes(q.replace(/[\s\-()]/g, '')) ||
+          item.affiliation.toLowerCase().includes(q);
+        return matchAff && matchQuery;
+      });
+
+      els.filteredCount.textContent = filteredContacts.length.toLocaleString('th-TH');
+      renderData();
+    }
+
+    function renderData() {
+      if (filteredContacts.length === 0) {
+        els.emptyState.classList.remove('hidden');
+        els.cardList.classList.add('hidden');
+        els.cardList.innerHTML = '';
+        els.tableContainer.classList.remove('has-print-data');
+        els.tableBody.innerHTML = '';
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+      els.cardList.classList.remove('hidden');
+      els.tableContainer.classList.add('has-print-data');
+
+      // แสดงผลแบบ Card สีสันสดใสทุกแพลตฟอร์ม
+      els.cardList.innerHTML = filteredContacts.map((item, idx) => {
+        const tel = sanitizeTel(item.phone);
+        const theme = getCardTheme(item.affiliation);
+        return `
+          <article class="rounded-2xl border shadow-sm overflow-hidden flex flex-col h-full transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 ${theme.card}">
+            <div class="h-1.5 w-full ${theme.topBar}"></div>
+
+            <div class="p-4 flex flex-col flex-1">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <div class="w-11 h-11 shrink-0 rounded-2xl text-white flex items-center justify-center text-lg shadow-md ${theme.avatar}">
+                    <i class="fa-solid ${theme.icon}"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full mb-1 ${theme.num}">#${idx + 1}</span>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug break-words">${escapeHtml(item.name)}</h3>
+                    <span class="inline-flex items-center mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${theme.badge}">
+                      ${escapeHtml(item.affiliation)}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}"
+                    title="แก้ไข"
+                    class="w-8 h-8 rounded-lg text-amber-600 bg-white/90 hover:bg-amber-500 hover:text-white border border-amber-200 shadow-sm transition inline-flex items-center justify-center">
+                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                  </button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}"
+                    title="ลบ"
+                    class="w-8 h-8 rounded-lg text-rose-600 bg-white/90 hover:bg-rose-500 hover:text-white border border-rose-200 shadow-sm transition inline-flex items-center justify-center">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-auto pt-3">
+                <div class="pt-3 border-t ${theme.divider} flex items-center justify-between gap-2">
+                  <a href="tel:${escapeHtml(tel)}"
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border font-bold text-sm shadow-sm transition ${theme.phoneBtn}">
+                    <i class="fa-solid fa-phone text-xs"></i>
+                    <span>${escapeHtml(item.phone)}</span>
+                  </a>
+                  <button type="button" data-action="copy" data-phone="${escapeHtml(item.phone)}"
+                    title="คัดลอกเบอร์โทร"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${theme.copyBtn}">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>คัดลอก</span>
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2.5 flex items-center gap-1">
+                  <i class="fa-regular fa-clock"></i>
+                  <span>อัปเดต: ${escapeHtml(item.updatedAt || '-')}</span>
+                </p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // สร้างแถวตารางเก็บไว้ใช้เฉพาะตอนสั่งพิมพ์ A4
+      els.tableBody.innerHTML = filteredContacts.map((item, idx) => `
+        <tr>
+          <td class="py-2 px-3 text-center">${idx + 1}</td>
+          <td class="py-2 px-3">${escapeHtml(item.name)}</td>
+          <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(item.phone)}</td>
+          <td class="py-2 px-3">${escapeHtml(item.affiliation)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function ensureOnlineForWrite() {
+      if (!navigator.onLine) {
+        Swal.fire('ไม่สามารถบันทึกขณะออฟไลน์', 'กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนเพิ่ม แก้ไข หรือลบข้อมูล', 'warning');
+        return false;
+      }
+      if (!isApiConfigured()) {
+        Swal.fire('ยังไม่ได้ตั้งค่า API', 'กรุณาใส่ลิงก์ Web App URL ในตัวแปร API_URL ก่อนใช้งาน', 'warning');
+        return false;
+      }
+      return true;
+    }
+
+    function openAddModal() {
+      if (!ensureOnlineForWrite()) return;
+      els.modalTitle.textContent = 'เพิ่มรายชื่อใหม่';
+      els.contactId.value = '';
+      els.contactForm.reset();
+      els.submitText.textContent = 'บันทึกข้อมูล';
+      els.contactModal.classList.remove('hidden');
+      els.contactModal.classList.add('flex');
+      setTimeout(() => els.inputName.focus(), 50);
+    }
+
+    function openEditModal(id) {
+      if (!ensureOnlineForWrite()) return;
+      const target = allContacts.find(c => c.id === id);
+      if (!target) return;
+
+      els.modalTitle.textContent = 'แก้ไขข้อมูลรายชื่อ';
+      els.contactId.value = target.id;
+      els.inputName.value = target.name;
+      els.inputPhone.value = target.phone;
+      els.inputAffiliation.value = target.affiliation;
+      els.submitText.textContent = 'บันทึกการแก้ไข';
+      els.contactModal.classList.remove('hidden');
+      els.contactModal.classList.add('flex');
+      setTimeout(() => els.inputName.focus(), 50);
+    }
+
+    function closeModal() {
+      els.contactModal.classList.add('hidden');
+      els.contactModal.classList.remove('flex');
+      setSubmitting(false);
+    }
+
+    function setSubmitting(isLoading) {
+      els.submitBtn.disabled = isLoading;
+      els.submitSpinner.classList.toggle('hidden', !isLoading);
+    }
+
+    function copyText(text) {
+      const onSuccess = () => {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `คัดลอกเบอร์ ${text} แล้ว`,
+          showConfirmButton: false,
+          timer: 1800
+        });
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        callback();
+      } catch (e) {
+        Swal.fire('ไม่สามารถคัดลอกได้', 'กรุณาคัดลอกด้วยตนเอง: ' + text, 'info');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function confirmDelete(id) {
+      if (!ensureOnlineForWrite()) return;
+      const target = allContacts.find(c => c.id === id);
+      if (!target) return;
+
+      Swal.fire({
+        title: 'ยืนยันการลบข้อมูล?',
+        html: `ต้องการลบ <b>${escapeHtml(target.name)}</b><br><span class="text-sm text-slate-500">${escapeHtml(target.phone)} • ${escapeHtml(target.affiliation)}</span>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก'
+      }).then(async result => {
+        if (!result.isConfirmed) return;
+
+        Swal.fire({
+          title: 'กำลังลบข้อมูล...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        try {
+          const res = await apiPost({ action: 'deleteContact', id: id });
+          if (!res || !res.success) {
+            Swal.fire('ลบไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+            return;
+          }
+          allContacts = allContacts.filter(c => c.id !== id);
+          saveLocalCache(allContacts);
+          renderAllFromMemory();
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'ลบข้อมูลเรียบร้อยแล้ว',
+            showConfirmButton: false,
+            timer: 2000
+          });
+        } catch (err) {
+          Swal.fire('เกิดข้อผิดพลาด', err.message || 'ลบไม่สำเร็จ', 'error');
+        }
+      });
+    }
+
+    function handleActionClick(e) {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'copy') copyText(btn.dataset.phone);
+      else if (action === 'edit') openEditModal(btn.dataset.id);
+      else if (action === 'delete') confirmDelete(btn.dataset.id);
+    }
+
+    function exportToCsv() {
+      if (filteredContacts.length === 0) {
+        Swal.fire('ไม่มีข้อมูล', 'ไม่มีรายการให้ส่งออกในขณะนี้', 'info');
+        return;
+      }
+
+      const escapeCsv = val => `"${String(val || '').replace(/"/g, '""')}"`;
+      const rows = [['ลำดับ', 'รหัส', 'ชื่อ-นามสกุล', 'เบอร์โทรศัพท์', 'สังกัด', 'วันที่อัปเดต']];
+      filteredContacts.forEach((item, idx) => {
+        rows.push([idx + 1, item.id, item.name, `="${item.phone}"`, item.affiliation, item.updatedAt]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map((r, rowIdx) =>
+        r.map((cell, colIdx) => (rowIdx > 0 && colIdx === 3 ? cell : escapeCsv(cell))).join(',')
+      ).join('\r\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kaokob_contacts_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function printReport() {
+      const now = new Date();
+      const dateText = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+      const filterText = els.affiliationFilter.value ? `สังกัด: ${els.affiliationFilter.value}` : 'ทุกสังกัด';
+      els.printSubtitle.textContent = `${filterText} | จำนวน ${filteredContacts.length} รายการ | พิมพ์เมื่อ ${dateText}`;
+      window.print();
+    }
+
+    // ลงทะเบียน Service Worker
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    // ตรวจจับ Event ติดตั้ง PWA
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      updateInstallButtons();
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'ติดตั้งแอปเรียบร้อยแล้ว',
+        showConfirmButton: false,
+        timer: 2200
+      });
+    });
+
+    window.addEventListener('online', () => {
+      hideStatusBanner();
+      loadContacts(false);
+    });
+
+    window.addEventListener('offline', () => {
+      showStatusBanner('offline', 'ขณะนี้ออฟไลน์ — สามารถค้นหา กดโทรออก และพิมพ์รายงานจากข้อมูลล่าสุดที่ซิงก์ไว้ได้');
+    });
+
+    // Event Listeners
+    els.installBtnDesktop.addEventListener('click', handleInstallClick);
+    els.installBtnMobile.addEventListener('click', handleInstallClick);
+    document.getElementById('openAddBtn').addEventListener('click', openAddModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadContacts(true));
+    document.getElementById('exportCsvBtn').addEventListener('click', exportToCsv);
+    document.getElementById('printBtn').addEventListener('click', printReport);
+
+    els.searchInput.addEventListener('input', applyFilters);
+    els.affiliationFilter.addEventListener('change', applyFilters);
+    els.clearFilterBtn.addEventListener('click', () => {
+      els.searchInput.value = '';
+      els.affiliationFilter.value = '';
+      applyFilters();
+    });
+
+    els.cardList.addEventListener('click', handleActionClick);
+    els.contactModal.addEventListener('click', e => {
+      if (e.target === els.contactModal) closeModal();
+    });
+
+    els.contactForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!ensureOnlineForWrite()) return;
+
+      const id = els.contactId.value.trim();
+      const payload = {
+        action: id ? 'updateContact' : 'addContact',
+        id: id,
+        name: els.inputName.value.trim(),
+        phone: els.inputPhone.value.trim(),
+        affiliation: els.inputAffiliation.value.trim()
+      };
+
+      if (!payload.name || !payload.phone || !payload.affiliation) {
+        Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ เบอร์โทรศัพท์ และสังกัดให้ครบถ้วน', 'warning');
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        const res = await apiPost(payload);
+        setSubmitting(false);
+        if (!res || !res.success) {
+          Swal.fire('บันทึกไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+          return;
+        }
+
+        if (id) {
+          const idx = allContacts.findIndex(c => c.id === id);
+          if (idx !== -1) allContacts[idx] = res.data;
+        } else {
+          allContacts.push(res.data);
+        }
+
+        saveLocalCache(allContacts);
+        renderAllFromMemory();
+        closeModal();
+
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: res.message,
+          showConfirmButton: false,
+          timer: 2000
+        });
+      } catch (err) {
+        setSubmitting(false);
+        Swal.fire('เชื่อมต่อไม่สำเร็จ', err.message || 'กรุณาลองใหม่อีกครั้ง', 'error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      updateInstallButtons();
+      await loadContacts(true);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('action') === 'add') openAddModal();
+    });
+  </script>
+</body>
+</html>

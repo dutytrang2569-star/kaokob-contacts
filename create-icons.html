@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>สร้างไอคอน PWA อบต.เขากอบ</title>
+  <style>
+    body { font-family: sans-serif; padding: 24px; background: #f1f5f9; color: #0f172a; }
+    .grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    canvas { border: 1px solid #e2e8f0; border-radius: 16px; max-width: 140px; height: auto; display: block; margin: 0 auto 10px; }
+    button { background: #0369a1; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    button:hover { background: #075985; }
+  </style>
+</head>
+<body>
+  <h2>ตัวช่วยสร้างไอคอน PWA</h2>
+  <p>กดดาวน์โหลดครบทั้ง 4 ไฟล์ แล้วนำไปวางในโฟลเดอร์ <code>icons/</code> (เสร็จแล้วลบไฟล์นี้ได้)</p>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const specs = [
+      { file: 'icon-192.png', size: 192, maskable: false, radius: 0.2 },
+      { file: 'icon-512.png', size: 512, maskable: false, radius: 0.18 },
+      { file: 'icon-512-maskable.png', size: 512, maskable: true, radius: 0 },
+      { file: 'apple-touch-icon.png', size: 180, maskable: false, radius: 0 }
+    ];
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawIcon(canvas, size, maskable, radiusRatio) {
+      const ctx = canvas.getContext('2d');
+      canvas.width = size;
+      canvas.height = size;
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0284c7');
+      grad.addColorStop(1, '#1e3a8a');
+
+      ctx.clearRect(0, 0, size, size);
+      roundRect(ctx, 0, 0, size, size, size * radiusRatio);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // ปรับขนาดเนื้อหากึ่งกลางให้อยู่ใน Safe Zone สำหรับ Maskable
+      const scale = maskable ? 0.62 : 0.72;
+      const cx = size / 2;
+      const cy = size / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // สมุดโทรศัพท์สีขาว
+      const bookW = size * 0.56;
+      const bookH = size * 0.66;
+      roundRect(ctx, -bookW / 2, -bookH / 2, bookW, bookH, size * 0.08);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // สันสมุดด้านซ้าย
+      ctx.fillStyle = '#38bdf8';
+      for (let i = -1; i <= 1; i++) {
+        roundRect(ctx, -bookW / 2 - size * 0.05, i * size * 0.16 - size * 0.025, size * 0.12, size * 0.05, size * 0.025);
+        ctx.fill();
+      }
+
+      // ไอคอนรูปคน (วงกลมหัว + ลำตัว)
+      ctx.fillStyle = '#0369a1';
+      ctx.beginPath();
+      ctx.arc(size * 0.02, -size * 0.09, size * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(size * 0.02, size * 0.14, size * 0.15, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    const grid = document.getElementById('grid');
+    specs.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const canvas = document.createElement('canvas');
+      drawIcon(canvas, s.size, s.maskable, s.radius);
+      const label = document.createElement('div');
+      label.textContent = `${s.file} (${s.size}x${s.size})`;
+      label.style.marginBottom = '8px';
+      label.style.fontSize = '13px';
+      const btn = document.createElement('button');
+      btn.textContent = 'ดาวน์โหลด PNG';
+      btn.onclick = () => {
+        const a = document.createElement('a');
+        a.download = s.file;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      card.append(canvas, label, btn);
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
